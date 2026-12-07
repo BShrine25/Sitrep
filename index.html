@@ -32,7 +32,7 @@
   .save-btn { background:var(--brass); color:var(--bg); border:none; padding:6px 10px; border-radius:5px; font-family:'Oswald'; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; font-weight:600; cursor:pointer; }
   .save-status { font-size:9px; color:var(--textFaint); font-family:'IBM Plex Mono'; text-transform:uppercase; min-width:64px; text-align:right; display:block; margin-top:4px; }
   .save-status.error { color:var(--rust); }
-  .goal-row { margin-top:10px; font-size:12px; font-family:'IBM Plex Mono'; color:var(--textMuted); background:none; border:none; cursor:pointer; padding:0; }
+  .goal-row { margin-top:10px; font-size:12px; font-family:'IBM Plex Mono'; color:var(--textMuted); background:var(--card2); border:1px solid var(--border); border-radius:8px; cursor:pointer; padding:8px 12px; min-height:36px; }
   nav { display:flex; gap:4px; padding: 10px 16px 0; border-bottom:1px solid var(--border); }
   nav { display:flex; gap:2px; padding: 10px 8px 0; border-bottom:1px solid var(--border); overflow-x:auto; }
   nav button { background:none; border:none; padding:8px 8px; font-family:'Oswald'; font-size:12px; letter-spacing:0.03em; text-transform:uppercase; color:var(--textFaint); border-bottom:2px solid transparent; cursor:pointer; white-space:nowrap; flex-shrink:0; }
@@ -114,7 +114,7 @@ function defaultState() {
     weekLabel: weekLabelFor(1, today),
     weekNumber: 1,
     weekStartDate: today,
-    goal: { start: 190, target: 180, by: 'Thanksgiving', byDate: '2026-11-26' },
+    goal: { start: 190, target: 184, by: 'Dec 23', byDate: '2026-12-23' },
     days: freshWeekDays(today),
     five31: buildFive31({ Bench: 265, Squat: 305, OHP: 145, Deadlift: 395 }, 'A'),
     benchReps: [],
@@ -565,8 +565,8 @@ function render() {
           <span class="save-status" id="save-status"></span>
         </div>
       </div>
-      <button class="goal-row" onclick="editGoal()">${state.goal.start} → ${state.goal.target} lbs · ${state.goal.by}</button>
-      <div id="goal-countdown" style="font-family:'Oswald';font-weight:700;font-size:20px;color:var(--brass);margin-top:4px">${goalCountdownText()}</div>
+      <button class="goal-row" onclick="editGoal()" aria-label="Edit goal weight and date">✎ ${state.goal.start} → ${state.goal.target} lbs · ${state.goal.by} · edit</button>
+      <div id="goal-countdown" onclick="editGoal()" style="font-family:'Oswald';font-weight:700;font-size:20px;color:var(--brass);margin-top:4px;cursor:pointer">${goalCountdownText()}</div>
     </header>
     <nav>
       ${[['week','Week'],['lifts','Lifts'],['history','Diet'],['cycles','History']].map(([id,lbl]) => `<button class="${id===currentTab?'active':''}" onclick="setTab('${id}')">${lbl}</button>`).join('')}
@@ -1083,7 +1083,7 @@ function editGoal() {
     state.goal = { start: num(start), target: num(target), by, byDate };
     scheduleSave();
     render();
-  });
+  }, 'Save', 'Change the target weight, the label or the date. The countdown and lb/wk update from the date.');
 }
 function addAccessoryEntry() {
   state.accessories.push({ id: Date.now() + Math.random(), exercise: '', category: '', weight: 0, setsReps: ['', '', ''] });
